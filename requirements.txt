@@ -2,4 +2,4 @@ fastapi
 uvicorn
 httpx
 python-multipart
-mcp
+mcp>=1.23,<2
