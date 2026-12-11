@@ -2,7 +2,7 @@ import os
 import json
 import asyncio
 import secrets
-from urllib.parse import urlparse parse_qs
+from urllib.parse import urlparse, parse_qs
 from typing import Optional
 from contextlib import asynccontextmanager
 
