@@ -246,7 +246,7 @@ async def upload_existing_image(file: UploadFile = File(...)):
             json={"content_type": content_type, "size_bytes": len(content)},
         )
         r1.raise_for_status()
-        up_data = r1.json()
+        up_data = r1.json() print("Pika upload response keys:", list(up_data.keys()))
         upload_url = up_data["upload_url"]
         public_url = up_data.get("url") or up_data.get("file_url") or up_data.get("image_url")
         r2 = await client.put(upload_url, content=content, headers={"Content-Type": content_type})
