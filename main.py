@@ -254,10 +254,7 @@ async def upload_existing_image(file: UploadFile = File(...)):
         signed = parse_qs(urlparse(upload_url).query).get("X-Amz-SignedHeaders", [""])[0]
         print("Signed headers:", signed)
 
-        put_headers = {"Content-Type": content_type}
-        if "cache-control" in signed.split(";"):
-            # Replace with the value Pika signed with (see the logs and Pika's docs)
-            put_headers["Cache-Control"] = up_data.get("cache_control", "")
+        put_headers = up_data["headers"]
 
         r2 = await client.put(upload_url, content=content, headers=put_headers)
         if r2.status_code >= 400:
