@@ -245,25 +245,25 @@ async def upload_existing_image(file: UploadFile = File(...)):
             headers=headers,
             json={"content_type": content_type, "size_bytes": len(content)},
         )
-                    r1.raise_for_status()
-            up_data = r1.json()
-            print("Pika upload response keys:", list(up_data.keys()))
-            upload_url = up_data["upload_url"]
-            public_url = up_data.get("url") or up_data.get("file_url") or up_data.get("image_url")
+        r1.raise_for_status()
+        up_data = r1.json()
+        print("Pika upload response keys:", list(up_data.keys()))
+        upload_url = up_data["upload_url"]
+        public_url = up_data.get("url") or up_data.get("file_url") or up_data.get("image_url")
 
-            signed = parse_qs(urlparse(upload_url).query).get("X-Amz-SignedHeaders", [""])[0]
-            print("Signed headers:", signed)
+        signed = parse_qs(urlparse(upload_url).query).get("X-Amz-SignedHeaders", [""])[0]
+        print("Signed headers:", signed)
 
-            put_headers = {"Content-Type": content_type}
-            if "cache-control" in signed.split(";"):
-                # Replace with the value Pika signed with (see the logs and Pika's docs)
-                put_headers["Cache-Control"] = up_data.get("cache_control", "")
+        put_headers = {"Content-Type": content_type}
+        if "cache-control" in signed.split(";"):
+            # Replace with the value Pika signed with (see the logs and Pika's docs)
+            put_headers["Cache-Control"] = up_data.get("cache_control", "")
 
-            r2 = await client.put(upload_url, content=content, headers=put_headers)
-            if r2.status_code >= 400:
-                print("R2 rejected upload:", r2.status_code, r2.text[:1000])
-                raise HTTPException(502, f"Storage upload failed ({r2.status_code}). Check server logs.")
-            return {"status": "completed", "image_url": public_url}
+        r2 = await client.put(upload_url, content=content, headers=put_headers)
+        if r2.status_code >= 400:
+            print("R2 rejected upload:", r2.status_code, r2.text[:1000])
+            raise HTTPException(502, f"Storage upload failed ({r2.status_code}). Check server logs.")
+        return {"status": "completed", "image_url": public_url}
 
 @app.post("/api/image", dependencies=[Depends(require_password)])
 async def rest_generate_image(data: dict = Body(...)):
