@@ -195,11 +195,9 @@ async def generate_video(
                 "audio": "on" if audio == "on" else "off",
             }
             if end_image_url:
-                body["tail_image_url"] = end_image_url
+                body["last_frame_url"] = end_image_url
+            # Never retry a rejected two-frame request as a different, start-only shot.
             r = await client.post(ep, headers=headers, json=body)
-            if r.status_code == 422 and end_image_url:
-                body.pop("tail_image_url", None)
-                r = await client.post(ep, headers=headers, json=body)
         if r.status_code != 200:
             raise RuntimeError(f"HTTP {r.status_code}: {r.text}")
         video_url = await wait_and_get_url(r.json()["id"])
